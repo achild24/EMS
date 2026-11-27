@@ -10,13 +10,14 @@ import authService from '../services/authService';
 const navItems = [
   { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Overview' },
   { to: '/admin/employees', icon: Users, label: 'Employee Directory' },
-  { to: '/admin/employees/add', icon: UserPlus, label: 'Onboard Employee' },
+  { to: '/admin/employees/add', icon: UserPlus, label: 'Onboard Employee', adminOnly: true },
 ];
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
   const user = authService.getUser();
+  const visibleNavItems = navItems.filter(item => !item.adminOnly || user?.role === 'admin');
 
   const handleLogout = async () => {
     await authService.logout();
@@ -80,7 +81,7 @@ export default function Sidebar() {
         {!collapsed && (
           <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest px-3 mb-3">Main Menu</p>
         )}
-        {navItems.map(({ to, icon: Icon, label }) => (
+        {visibleNavItems.map(({ to, icon: Icon, label }) => (
           <NavLink key={to} to={to} className={linkClass} title={collapsed ? label : ''}>
             <Icon size={18} className="shrink-0" />
             {!collapsed && <span>{label}</span>}

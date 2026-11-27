@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Building2, LogIn } from 'lucide-react';
 import authService from '../services/authService';
 
+const demoEmail = process.env.REACT_APP_DEMO_EMAIL;
+const demoPassword = process.env.REACT_APP_DEMO_PASSWORD;
+
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -118,6 +121,31 @@ export default function Login() {
             </button>
           </form>
 
+          {process.env.REACT_APP_DEMO_MODE === 'true' && demoEmail && demoPassword && (
+            <div className="mt-6 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
+              <p className="text-sm font-semibold text-blue-200">Showcase demo access</p>
+              <dl className="mt-3 space-y-2 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-slate-400">Email</dt>
+                  <dd className="font-mono text-slate-200">{demoEmail}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-slate-400">Password</dt>
+                  <dd className="font-mono text-slate-200">{demoPassword}</dd>
+                </div>
+              </dl>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail(demoEmail);
+                  setPassword(demoPassword);
+                }}
+                className="mt-3 text-sm font-medium text-blue-300 hover:text-blue-200"
+              >
+                Fill demo credentials
+              </button>
+            </div>
+          )}
         </div>
 
         <p className="text-center text-slate-600 text-xs mt-6">

@@ -26,7 +26,7 @@ const bgColors = [
   'from-indigo-400 to-indigo-600',
 ];
 
-export default function EmployeeTable({ employees, onDelete }) {
+export default function EmployeeTable({ employees, onDelete, canManage = true }) {
   const navigate = useNavigate();
 
   if (!employees || employees.length === 0) {
@@ -126,20 +126,24 @@ export default function EmployeeTable({ employees, onDelete }) {
                     >
                       <Eye size={15} />
                     </button>
-                    <button
-                      onClick={() => navigate(`/admin/employees/${emp._id}/edit`)}
-                      className="btn-icon btn-ghost text-amber-600 hover:bg-amber-50"
-                      title="Edit"
-                    >
-                      <Pencil size={15} />
-                    </button>
-                    <button
-                      onClick={() => onDelete(emp._id, `${emp.firstName} ${emp.lastName}`)}
-                      className="btn-icon btn-ghost text-red-600 hover:bg-red-50"
-                      title="Delete"
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                    {canManage && (
+                      <>
+                        <button
+                          onClick={() => navigate(`/admin/employees/${emp._id}/edit`)}
+                          className="btn-icon btn-ghost text-amber-600 hover:bg-amber-50"
+                          title="Edit"
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          onClick={() => onDelete(emp._id, `${emp.firstName} ${emp.lastName}`)}
+                          className="btn-icon btn-ghost text-red-600 hover:bg-red-50"
+                          title="Delete"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>

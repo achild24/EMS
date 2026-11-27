@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom';
 import { Search, UserPlus, X, Users, SlidersHorizontal } from 'lucide-react';
 import EmployeeTable from '../components/EmployeeTable';
 import employeeService from '../services/employeeService';
+import authService from '../services/authService';
 
 export default function Employees() {
   const [employees, setEmployees] = useState([]);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const canManage = authService.getUser()?.role === 'admin'
+    && process.env.REACT_APP_DEMO_MODE !== 'true';
 
   const fetchEmployees = useCallback(async (q = '') => {
     setLoading(true);
@@ -52,9 +55,11 @@ export default function Employees() {
             {query && ` for "${query}"`}
           </p>
         </div>
-        <Link to="/admin/employees/add" className="btn-md btn-primary">
-          <UserPlus size={16} /> Add Employee
-        </Link>
+        {canManage && (
+          <Link to="/admin/employees/add" className="btn-md btn-primary">
+            <UserPlus size={16} /> Add Employee
+          </Link>
+        )}
       </div>
 
       {/* Search bar */}
@@ -101,7 +106,7 @@ export default function Employees() {
             {[1,2,3,4,5].map(i => <div key={i} className="skeleton h-14 rounded-xl opacity-70" style={{ opacity: 1 - i * 0.15 }} />)}
           </div>
         ) : (
-          <EmployeeTable employees={employees} onDelete={handleDelete} />
+          <EmployeeTable employees={employees} onDelete={handleDelete} canManage={canManage} />
         )}
       </div>
     </div>

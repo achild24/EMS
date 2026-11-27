@@ -37,9 +37,11 @@ function AppRoutes() {
         <Route element={<AdminLayout />}>
           <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/employees" element={<Employees />} />
-          <Route path="/admin/employees/add" element={<AddEmployee />} />
           <Route path="/admin/employees/:id" element={<EmployeeDetails />} />
-          <Route path="/admin/employees/:id/edit" element={<EditEmployee />} />
+          <Route element={<ProtectedRoute adminOnly />}>
+            <Route path="/admin/employees/add" element={<AddEmployee />} />
+            <Route path="/admin/employees/:id/edit" element={<EditEmployee />} />
+          </Route>
         </Route>
       </Route>
 

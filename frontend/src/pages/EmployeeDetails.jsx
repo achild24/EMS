@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Pencil, Trash2, Mail, Phone, MapPin, Calendar, Briefcase, Hash } from 'lucide-react';
 import employeeService from '../services/employeeService';
+import authService from '../services/authService';
 
 const bgColors = ['from-blue-400 to-blue-600','from-violet-400 to-violet-600','from-emerald-400 to-emerald-600','from-amber-400 to-amber-600','from-pink-400 to-pink-600'];
 
@@ -35,6 +36,8 @@ function InfoItem({ icon: Icon, label, value, mono }) {
 export default function EmployeeDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const canManage = authService.getUser()?.role === 'admin'
+    && process.env.REACT_APP_DEMO_MODE !== 'true';
   const [emp, setEmp] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -116,14 +119,16 @@ export default function EmployeeDetails() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link to={`/admin/employees/${id}/edit`} className="btn-md btn-secondary">
-              <Pencil size={15} /> Edit
-            </Link>
-            <button onClick={handleDelete} className="btn-md btn-danger">
-              <Trash2 size={15} /> Delete
-            </button>
-          </div>
+          {canManage && (
+            <div className="flex items-center gap-2">
+              <Link to={`/admin/employees/${id}/edit`} className="btn-md btn-secondary">
+                <Pencil size={15} /> Edit
+              </Link>
+              <button onClick={handleDelete} className="btn-md btn-danger">
+                <Trash2 size={15} /> Delete
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Quick contact strip */}

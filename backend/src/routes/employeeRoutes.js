@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/authMiddleware');
+const requireAdmin = require('../middleware/requireAdmin');
 const {
   create,
   getAll,
@@ -15,9 +16,9 @@ router.use(auth);
 
 router.get('/search', search);   // must be before /:id
 router.get('/', getAll);
-router.post('/', create);
+router.post('/', requireAdmin, create);
 router.get('/:id', getById);
-router.put('/:id', update);
-router.delete('/:id', remove);
+router.put('/:id', requireAdmin, update);
+router.delete('/:id', requireAdmin, remove);
 
 module.exports = router;
