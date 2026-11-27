@@ -35,7 +35,26 @@ async function ensureAdmin(db, { required = process.env.NODE_ENV === 'production
   const existingAccount = await users.findOne({ email });
   if (existingAccount) {
     if (existingAccount.role === 'admin') {
-      console.log('ℹ️  Configured admin account already exists; leaving its password unchanged.');
+      const passwordMatches = existingAccount.passwordHash
+        ? await bcrypt.compare(password, existingAccount.passwordHash)
+        : false;
+      const configuredName = process.env.ADMIN_NAME?.trim();
+      const updates = {};
+
+      if (!passwordMatches) {
+        updates.passwordHash = await bcrypt.hash(password, 12);
+      }
+      if (configuredName && configuredName !== existingAccount.name) {
+        updates.name = configuredName;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await users.updateOne({ _id: existingAccount._id }, { $set: updates });
+        console.log('✅ Configured admin credentials synchronized.');
+        return true;
+      }
+
+      console.log('ℹ️  Configured admin account is already up to date.');
       return false;
     }
     throw new Error('ADMIN_EMAIL is already used by an account that is not an admin.');
@@ -55,7 +74,7 @@ async function ensureAdmin(db, { required = process.env.NODE_ENV === 'production
     if (error.code === 11000) {
       const account = await users.findOne({ email });
       if (account && account.role === 'admin') {
-        console.log('ℹ️  Configured admin account already exists; leaving its password unchanged.');
+        console.log('ℹ️  Configured admin account was created by another instance.');
         return false;
       }
     }
