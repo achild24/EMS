@@ -1,12 +1,14 @@
 require('dotenv').config();
 const { connect } = require('./src/config/db');
+const ensureAdmin = require('./src/config/adminBootstrap');
 const app = require('./src/app');
 
 const PORT = process.env.PORT || 5000;
 
 (async () => {
   try {
-    await connect();
+    const db = await connect();
+    await ensureAdmin(db);
     app.listen(PORT, () => {
       console.log(`🚀 EMS Backend running at http://localhost:${PORT}`);
       console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);

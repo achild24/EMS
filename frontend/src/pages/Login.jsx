@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Building2, LogIn, Shield } from 'lucide-react';
+import { Eye, EyeOff, Building2, LogIn } from 'lucide-react';
 import authService from '../services/authService';
 
 export default function Login() {
@@ -21,7 +21,13 @@ export default function Login() {
       localStorage.setItem('ems_user', JSON.stringify(data.user));
       navigate('/admin/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid email or password. Please try again.');
+      if (err.response?.status === 401) {
+        setError('Invalid email or password. Please try again.');
+      } else if (!err.response) {
+        setError('Unable to reach the server. Check the backend API URL in your Vercel project settings.');
+      } else {
+        setError(err.response.data?.message || 'Unable to sign in. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -64,7 +70,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                placeholder="admin@ems.com"
+                placeholder="you@company.com"
                 required
                 className="w-full px-4 py-3 bg-white/5 border border-white/10 text-white placeholder-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all duration-200 text-sm"
               />
@@ -112,41 +118,6 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 h-px bg-white/10" />
-            <span className="text-slate-500 text-xs">Default Credentials</span>
-            <div className="flex-1 h-px bg-white/10" />
-          </div>
-
-          {/* Credentials hint */}
-          <div className="bg-blue-500/5 border border-blue-500/15 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Shield size={14} className="text-blue-400" />
-              <span className="text-xs font-semibold text-blue-300 uppercase tracking-wide">Admin Access</span>
-            </div>
-            <div className="space-y-1.5 text-xs font-mono">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500">Email</span>
-                <button
-                  onClick={() => setEmail('admin@ems.com')}
-                  className="text-blue-300 hover:text-blue-200 transition-colors bg-blue-500/10 px-2 py-0.5 rounded"
-                >
-                  admin@ems.com
-                </button>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500">Password</span>
-                <button
-                  onClick={() => setPassword('Admin@123')}
-                  className="text-blue-300 hover:text-blue-200 transition-colors bg-blue-500/10 px-2 py-0.5 rounded"
-                >
-                  Admin@123
-                </button>
-              </div>
-            </div>
-            <p className="text-slate-600 text-xs mt-2.5">Click to auto-fill credentials</p>
-          </div>
         </div>
 
         <p className="text-center text-slate-600 text-xs mt-6">
